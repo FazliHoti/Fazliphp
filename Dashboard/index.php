@@ -1,4 +1,4 @@
- <?php
+     <?php
     session_start();
 
     
@@ -392,6 +392,6 @@
     </script>
 </body>
 </html>
-
-<?php
-    }>
+    
+<?php }
+?>
