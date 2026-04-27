@@ -4021,7 +4021,7 @@ class PHPMailer
      * @note: Before the send() call, queued addresses (i.e. with IDN) are not yet included.
      * @access public
      * @return array
-     */
+     */ 
     public function getAllRecipientAddresses()
     {
         return $this->all_recipients;
