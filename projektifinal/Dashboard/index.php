@@ -1,13 +1,12 @@
-     <?php
-    session_start();
+<?php
+session_start();
 
-    
-    if(!isset($_SESSION['username'])){
-      
-        
-        header('location: login.php');
-    }
-    else{
+if (!isset($_SESSION['username'])) {
+    header('Location: login.php');
+    exit();
+}
+
+$username = htmlspecialchars($_SESSION['username'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <html lang="en">
 <head>
@@ -20,37 +19,6 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="overflow-hidden">
-
-    <!-- Auth Guard / Login Modal -->
-    <div id="auth-overlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 hidden modal-blur">
-        <div class="bg-[#121212] border border-gray-800 w-full max-w-md rounded-[2.5rem] p-10 shadow-2xl mx-4">
-            <div class="flex flex-col items-center text-center mb-8">
-                <div class="w-16 h-16 bg-orange-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-orange-500/20">
-                    <i class="fa-solid fa-music text-white text-3xl"></i>
-                </div>
-                <h2 class="text-3xl font-black tracking-tight text-white uppercase">Sonic<span class="text-orange-500">Wave</span></h2>
-                <p class="text-gray-500 mt-2 text-sm">Sign in to start your musical journey</p>
-            </div>
-            
-            <form id="login-form" class="space-y-4">
-                <div class="space-y-2">
-                    <label class="text-[10px] uppercase font-bold text-gray-500 tracking-widest ml-1">Username</label>
-                    <input type="text" id="login-username" required placeholder="Enter your name" class="w-full bg-gray-900 border border-gray-800 rounded-2xl py-4 px-5 text-sm focus:ring-2 focus:ring-orange-500/50 outline-none transition-all">
-                </div>
-                <div class="space-y-2">
-                    <label class="text-[10px] uppercase font-bold text-gray-500 tracking-widest ml-1">Password</label>
-                    <input type="password" required placeholder="••••••••" class="w-full bg-gray-900 border border-gray-800 rounded-2xl py-4 px-5 text-sm focus:ring-2 focus:ring-orange-500/50 outline-none transition-all">
-                </div>
-                <button type="submit" class="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl transition-all shadow-lg shadow-orange-500/20 active:scale-[0.98] mt-4">
-                    Sign In
-                </button>
-            </form>
-            
-            <p class="text-center text-xs text-gray-500 mt-8">
-                By signing in, you agree to our <a href="#" class="text-gray-300 hover:text-orange-500 underline">Terms of Service</a>
-            </p>
-        </div>
-    </div>
 
     <div class="flex h-screen w-full">
         <!-- Sidebar Overlay -->
@@ -95,12 +63,12 @@
                                 <i class="fa-solid fa-user text-xs"></i>
                             </div>
                             <div class="min-w-0">
-                                <p id="sidebar-username" class="text-sm font-semibold truncate text-white uppercase">Guest</p>
+                                <p id="sidebar-username" class="text-sm font-semibold truncate text-white uppercase"><?php echo $username; ?></p>
                             </div>
                         </div>
-                        <button id="logout-btn" class="text-gray-600 hover:text-red-500 transition-colors p-2">
+                        <a href="logout.php" id="logout-btn" class="text-gray-600 hover:text-red-500 transition-colors p-2" aria-label="Log out">
                             <i class="fa-solid fa-right-from-bracket"></i>
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -212,39 +180,6 @@
     </div>
 
     <script>
-        // --- AUTH LOGIC ---
-        let currentUsername = "";
-
-        const authOverlay = document.getElementById('auth-overlay');
-        const loginForm = document.getElementById('login-form');
-        const sidebarUsername = document.getElementById('sidebar-username');
-        const logoutBtn = document.getElementById('logout-btn');
-
-        function checkSession() {
-            if (!currentUsername) {
-                authOverlay.classList.remove('hidden');
-                authOverlay.classList.add('flex');
-            } else {
-                authOverlay.classList.add('hidden');
-                authOverlay.classList.remove('flex');
-                sidebarUsername.innerText = currentUsername;
-            }
-        }
-
-        loginForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const val = document.getElementById('login-username').value;
-            if (val) {
-                currentUsername = val;
-                checkSession();
-            }
-        });
-
-        logoutBtn.onclick = () => {
-            currentUsername = "";
-            checkSession();
-        };
-
         // --- MUSIC DATA & PLAYER ---
         const generateTracks = (count, prefix) => Array.from({ length: count }, (_, i) => ({
             id: `${prefix}-${i}`,
@@ -387,11 +322,6 @@
         document.getElementById('menu-btn').onclick = () => { document.getElementById('sidebar').classList.remove('-translate-x-full'); document.getElementById('sidebar-overlay').classList.remove('hidden'); };
         document.getElementById('sidebar-overlay').onclick = () => { document.getElementById('sidebar').classList.add('-translate-x-full'); document.getElementById('sidebar-overlay').classList.add('hidden'); };
 
-        // Initial session check
-        window.onload = checkSession;
     </script>
 </body>
 </html>
-    
-<?php }
-?>

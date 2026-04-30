@@ -1,51 +1,66 @@
 <?php
 
-// Import PHPMailer classes into the global namespace
-// These must be at the top of your script, not inside a function
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require 'PHPMailer/src/Exception.php';
-require 'PHPMailer/src/PHPMailer.php';
-require 'PHPMailer/src/SMTP.php';
-$mail = new PHPMailer;                              // Passing `true` enables exceptions
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
-if (isset($_POST['submit'])) {
-    $emailinp = $_POST['email'];
-    $subjectinp = $_POST['subject'];
-    $messageinp = $_POST['message'];
+$basePath = __DIR__ . '/PHPMailer/src';
+
+if (!file_exists($basePath . '/PHPMailer.php') || !file_exists($basePath . '/SMTP.php') || !file_exists($basePath . '/Exception.php')) {
+    die('PHPMailer library not found. Check the PHPMailer/src path.');
 }
 
-    //Server settings
-	$mail->SMTPDebug = 4; 
-	$mail->isSMTP();                                      
-    // Set mailer to use SMTP
-	$mail->Host = 'smtp.gmail.com';  // Specify main and backup SMTP servers
-    $mail->SMTPAuth = true;                               // Enable SMTP authentication
-    $mail->Username = 'fazahoti58@gmail.com';                 // SMTP username
-    $mail->Password = 'pwid ftop nrer dptz';                           // SMTP password
-    $mail->SMTPSecure = 'ssl';                            // Enable TLS encryption, `ssl` also accepted
-    $mail->Port = 465;                                    // TCP port to connect to
-    //Recipients
-    $mail->setFrom('fazahoti58@gmail.com', 'Contact');
-    $mail->addAddress($emailinp); 
-    $mail->addReplyTo('fazahoti58@gmail.com');
-    //Content
-    $mail->isHTML(true);                                  // Set email format to HTML
-    $mail->Subject = $subjectinp ;
+require $basePath . '/Exception.php';
+require $basePath . '/PHPMailer.php';
+require $basePath . '/SMTP.php';
 
-    $mail->Body = 'email: "'.$subjectinp.'.gmail.com"<br>' .
-                 'subject: '.$subjectinp.'<br>' .
-                 'message: '.nl2br(htmlspecialchars($messageinp));
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
+    $email = filter_var(trim($_POST['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+    $subject = trim($_POST['subject'] ?? '');
+    $message = trim($_POST['message'] ?? '');
 
-if(!$mail->send()){
-    echo 'Message could not be sent.';
-    echo 'Error: '. $mail->ErrorInfo;
-}else{
-	//echo 'Message has been sent';
-    echo "<script>alert('Message has been sent!')</script>";
-    echo "<script>window.open('send1.php','_self');</script>";
-    
-}	
+    if (!$email) {
+        header('Location: Send1.php?error=invalid_email');
+        exit();
+    }
 
+    if ($subject === '' || $message === '') {
+        header('Location: Send1.php?error=empty_fields');
+        exit();
+    }
+
+    $mail = new PHPMailer(true);
+
+    try {
+        $mail->isSMTP();
+        $mail->Host = 'smtp.gmail.com';
+        $mail->SMTPAuth = true;
+        $mail->Username = 'fazahoti58@gmail.com';
+        $mail->Password = 'pwid ftop nrer dptz'; // use Gmail app password
+        $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = 587;
+
+        $mail->setFrom('fazahoti58@gmail.com', 'Contact Form');
+        $mail->addAddress($email);
+        $mail->addReplyTo('fazahoti58@gmail.com');
+
+        $mail->isHTML(true);
+        $mail->Subject = $subject;
+        $mail->Body = nl2br(htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+
+        $mail->send();
+
+        header('Location: Send1.php?success=1');
+        exit();
+    } catch (Exception $e) {
+        $errorText = urlencode($e->getMessage());
+        header("Location: Send1.php?error=1&info=$errorText");
+        exit();
+    }
+}
+
+header('Location: Send1.php');
+exit();
 ?>
