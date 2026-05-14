@@ -1,70 +1,45 @@
 <?php
-require 'db.php';
 session_start();
-if (!isset($_SESSION['user_id'])) { header("Location: login.php"); exit; }
-
-$stmt = $pdo->query("SELECT * FROM songs ORDER BY id DESC");
-$songs = $stmt->fetchAll();
+require_once 'config/db.php';
+include 'includes/header.php';
+include 'includes/sidebar.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>MusicHub Premium</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
 
-<!-- Sidebar -->
-<div class="sidebar">
-    <div class="logo">🎵 MusicHub</div>
-    <ul class="nav-menu">
-        <li class="nav-item"><a href="index.php" class="nav-link active">Home</a></li>
-        <li class="nav-item"><a href="#" class="nav-link">Search</a></li>
-        <li class="nav-item"><a href="#" class="nav-link">Your Library</a></li>
-    </ul>
-
-    <div style="margin-top: 40px;">
-        <p style="color: var(--text-dim); font-size: 12px; text-transform: uppercase;">Admin Tools</p>
-        <?php if ($_SESSION['role'] == 'admin'): ?>
-            <a href="upload.php" class="nav-link">Upload Music</a>
-            <a href="admin_dashboard.php" class="nav-link">User Activity</a>
-        <?php endif; ?>
-        <a href="logout.php" class="nav-link" style="color: #ff4d4d;">Logout</a>
-    </div>
-</div>
-
-<!-- Main content -->
 <div class="main-content">
-    <div class="hero">
-        <h1>Welcome, <?php echo htmlspecialchars($_SESSION['username']); ?></h1>
-        <p>Your daily mix of high-fidelity music is ready.</p>
+    <div class="page-header">
+        <div>
+            <p class="eyebrow">Curated for your next listen</p>
+            <h1>Featured Tracks</h1>
+            <p class="subtext">Discover the latest uploads, fresh cover art, and smooth playback in one place.</p>
+        </div>
+        <div class="hero-card">
+            <span class="hero-chip">Fresh mix</span>
+            <h2>Listening never looked this good.</h2>
+            <p>Tap any track card below to play instantly while you browse the collection.</p>
+        </div>
     </div>
 
-    <h2>Listen Now</h2>
+    <?php
+    $songs = $pdo->query("SELECT * FROM songs ORDER BY created_at DESC")->fetchAll();
+    ?>
 
     <?php if (empty($songs)): ?>
-        <div style="text-align: center; padding: 100px; background: var(--glass); border-radius: 20px;">
-            <p style="font-size: 24px; color: var(--text-dim);">No music found in the database.</p>
-            <?php if($_SESSION['role'] == 'admin'): ?>
-                <a href="upload.php" style="color: var(--accent);">Upload the first song to get started →</a>
-            <?php endif; ?>
-        </div>
+        <div class="empty-state">No songs have been uploaded yet. Be the first to share your music.</div>
     <?php else: ?>
-        <div class="music-grid">
-            <?php foreach ($songs as $song): ?>
-            <div class="song-card">
-                <div class="album-art">🎧</div>
-                <span class="song-title"><?php echo htmlspecialchars($song['title']); ?></span>
-                <span class="song-artist"><?php echo htmlspecialchars($song['artist']); ?></span>
-                <audio controls>
-                    <source src="<?php echo $song['file_path']; ?>" type="audio/mpeg">
-                </audio>
-            </div>
+        <div class="song-grid">
+            <?php foreach ($songs as $s): ?>
+                <div class="song-card" onclick="playSong('assets/uploads/audio/<?= $s['audio_file'] ?>', '<?= addslashes($s['title']) ?>', '<?= addslashes($s['artist']) ?>')">
+                    <img src="assets/uploads/covers/<?= htmlspecialchars($s['cover_art']) ?>" alt="Cover art for <?= htmlspecialchars($s['title']) ?>">
+                    <div class="song-meta">
+                        <div>
+                            <h4><?= htmlspecialchars($s['title']) ?></h4>
+                            <p><?= htmlspecialchars($s['artist']) ?></p>
+                        </div>
+                    </div>
+                </div>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
 </div>
 
-</body>
-</html>
+<?php include 'includes/footer.php'; ?>
